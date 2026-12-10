@@ -515,28 +515,6 @@ body {
   cursor: not-allowed;
 }
 
-/* ------------------------- Queue Summary ------------------------- */
-.queue-summary__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: var(--space-3);
-}
-.queue-summary__tile {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: var(--space-3) var(--space-4);
-}
-.queue-summary__value { margin: 0; font-size: 22px; font-weight: 700; color: var(--color-text); }
-.queue-summary__label {
-  margin: 4px 0 0;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-text-muted);
-}
-
 /* ------------------------- Investigation Table ------------------------- */
 .queue-list {
   background: var(--color-surface);
@@ -944,11 +922,10 @@ body {
 .timeline-empty__text { margin: 0; font-size: 13px; color: var(--color-text-muted); max-width: 340px; }
 
 /* =====================================================================
-   Phase A — Investigation Evidence audit presentation
+   Investigation Evidence presentation
    ---------------------------------------------------------------------
-   Detailed evidence view: source context, transaction evidence, and compact
-   evidence traceability. This intentionally differs from the Multi-Agent
-   Workspace, which is focused on agent findings/reasoning.
+   Aggregate evidence context and underlying transaction evidence. Agent
+   findings and their supporting evidence remain in the Multi-Agent Workspace.
    ===================================================================== */
 
 .evidence-panel {
@@ -1060,65 +1037,6 @@ body {
 .evidence-table td { color: var(--color-text); }
 .evidence-table tbody tr:last-child td { border-bottom: 0; }
 
-.evidence-traceability {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.evidence-traceability__header,
-.evidence-traceability__row summary {
-  display: grid;
-  grid-template-columns: minmax(190px, 0.9fr) minmax(280px, 1.6fr) 90px;
-  gap: var(--space-4);
-  align-items: center;
-}
-.evidence-traceability__header {
-  padding: 9px 12px;
-  background: var(--color-surface-muted);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.45px;
-}
-.evidence-traceability__row {
-  border-bottom: 1px solid var(--color-border);
-}
-.evidence-traceability__row:last-child { border-bottom: 0; }
-.evidence-traceability__row summary {
-  position: relative;
-  list-style: none;
-  cursor: pointer;
-  padding: 11px 12px 11px 32px;
-  font-size: 12px;
-  min-height: 0;
-}
-.evidence-traceability__row summary::-webkit-details-marker { display: none; }
-.evidence-traceability__row summary::before {
-  content: "›";
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 12px;
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-.evidence-traceability__row[open] summary::before { content: "⌄"; }
-.evidence-traceability__agent { font-weight: 700; color: var(--color-text); min-width: 0; }
-.evidence-traceability__finding { color: var(--color-text); min-width: 0; overflow-wrap: anywhere; }
-.evidence-traceability__count { color: var(--color-text-muted); text-align: right; white-space: nowrap; justify-self: end; }
-.evidence-traceability__details {
-  margin: 0 12px 12px 24px;
-  padding: 10px 12px;
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-.evidence-traceability__status { margin: 0 0 6px; font-size: 11px; color: var(--color-text-muted); }
-.evidence-traceability__details ul { margin: 0; padding-left: 18px; }
-.evidence-traceability__details li { margin: 4px 0; font-size: 12px; color: var(--color-text); }
 
 .evidence-empty-inline { margin: 0; font-size: 12px; color: var(--color-text-muted); }
 

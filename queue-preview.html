@@ -2,7 +2,7 @@
 <!--
   =====================================================================
   PayResolve AI — queue-preview.html  (LOCAL PREVIEW / VIEWING AID ONLY)
-  Phase 5.1 — Investigation Queue Layout
+  Current MVP — Investigation Queue Preview
   ---------------------------------------------------------------------
   Why this file exists:
     The real application (index.html) is a modular ES-module app, and
@@ -14,10 +14,9 @@
 
   Important:
     - This is a VIEWING AID that mirrors the approved modular components in
-      src/queue/ (InvestigationQueueScreen → QueueHeader, QueueSummary,
-      QueueList → QueueRow, QueueEmptyState, QueueLoadingState, QueueFooter).
+      src/queue/ (InvestigationQueueScreen → QueueHeader, QueueList → QueueRow, QueueEmptyState, QueueLoadingState, QueueFooter).
       It is NOT the application architecture.
-    - The canonical implementation lives unchanged in src/queue/. The
+    - The canonical implementation lives in src/queue/. The
       real app is served over http:// (see index.html / the note below).
     - It reuses the real stylesheet (assets/css/styles.css).
     - Layout only: no data, no state, no selection, no loading — exactly
@@ -158,22 +157,6 @@
           );
         }
 
-        function queueSummary() {
-          var figures = [
-            { key: "total", label: "Total Cases" },
-            { key: "critical", label: "Critical" },
-            { key: "high", label: "High" },
-            { key: "normal", label: "Normal" },
-            { key: "revenueAtRisk", label: "Revenue at Risk" }
-          ];
-          var tiles = figures.map(function (f) {
-            return '<article class="queue-summary__tile" data-figure="' + f.key + '">' +
-              '<p class="queue-summary__value">' + PH + "</p>" +
-              '<p class="queue-summary__label">' + f.label + "</p></article>";
-          }).join("");
-          return '<section class="queue-summary" aria-label="Queue summary"><div class="queue-summary__grid">' + tiles + "</div></section>";
-        }
-
         function queueFooter() {
           return (
             '<footer class="queue-footer" data-region="queue-footer">' +
@@ -186,7 +169,7 @@
         function queueScreen(presentation) {
           return (
             '<div class="queue" data-screen="investigation-queue" data-presentation="' + presentation + '">' +
-            queueHeader() + queueSummary() + queueList(presentation) + queueFooter() + "</div>"
+            queueHeader() + queueList(presentation) + queueFooter() + "</div>"
           );
         }
 

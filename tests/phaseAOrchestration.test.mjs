@@ -120,25 +120,24 @@ applicationStateManager.resetInvestigation();
 
 console.log("Phase A four-agent orchestration tests: PASS");
 
-// Evidence/workspace presentation boundary: Evidence is the detailed source/audit
-// view; Workspace remains the agent finding/reasoning view.
+// Evidence/workspace presentation boundary: Evidence presents aggregate context
+// and transaction records; the Workspace presents agent findings and supporting evidence.
 import { InvestigationEvidence } from "../src/evidence/investigationEvidence.js";
 import { MultiAgentWorkspace } from "../src/workspace/multiAgentWorkspace.js";
 
 const evidenceHtml = InvestigationEvidence({ currentInvestigation: second });
 assert.match(evidenceHtml, /Evidence Context/);
 assert.match(evidenceHtml, /Transaction Evidence/);
-assert.match(evidenceHtml, /Evidence Traceability/);
-assert.equal((evidenceHtml.match(/class="evidence-traceability__row"/g) || []).length, 4);
+assert.doesNotMatch(evidenceHtml, /Evidence Traceability|evidence-traceability/);
+assert.match(evidenceHtml, /Transaction Evidence/);
 assert.doesNotMatch(evidenceHtml, /Agent Evidence Contributions/);
 assert.match(evidenceHtml, /TXN-2026002-01/);
 assert.match(evidenceHtml, /Transaction/);
 assert.doesNotMatch(evidenceHtml, /class="agent-analysis__confidence/);
-assert.match(evidenceHtml, /Finding supported/);
-assert.match(evidenceHtml, /item/);
 assert.doesNotMatch(evidenceHtml, /<dt class="agent-analysis__label">Primary<\/dt>/);
 
 const workspaceHtml = MultiAgentWorkspace({ currentInvestigation: second });
 assert.match(workspaceHtml, /Multi-Agent Investigation Workspace/);
 assert.match(workspaceHtml, /Primary/);
 assert.match(workspaceHtml, /Confidence/);
+assert.match(workspaceHtml, /Supporting evidence/);

@@ -29,6 +29,8 @@ const dashboard = DashboardScreen(applicationStateManager.getState());
 assert.doesNotMatch(dashboard, /Operational KPIs/);
 assert.doesNotMatch(dashboard, /Authorization Rate/);
 assert.doesNotMatch(dashboard, /Merchant Health Score/);
+assert.doesNotMatch(dashboard, /Total Cases|queue-summary|data-figure=/);
+assert.match(dashboard, /Revenue at Risk/); // case-level queue column remains
 
 applicationStateManager.setSelectedCase(getCase("AUTH-001"));
 let state = applicationStateManager.getState();
@@ -64,6 +66,7 @@ assert.doesNotMatch(evidence, /Failure signal/);
 assert.match(evidence, /Transaction/);
 assert.match(evidence, /Merchant/);
 assert.match(evidence, /Gateway/);
+assert.doesNotMatch(evidence, /Evidence Traceability|evidence-traceability/);
 
 // Status persistence across cases: decision on A must remain on the queue
 // after B becomes active and receives a different decision.

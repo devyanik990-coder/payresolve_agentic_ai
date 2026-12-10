@@ -11,7 +11,7 @@
  *   The Investigation Queue region (FS-01 S3; FS-03), rendered INSIDE the
  *   Operations Dashboard (it is a region of DashboardScreen, not a
  *   separate application screen). It composes the queue sections in the
- *   FS-03 §5 order: Queue Header → Summary → List (scrollable) → Footer.
+ *   FS-03 §5 order: Queue Header → List (scrollable) → Footer.
  *
  *   Phase 5.2: this is a PURE render of the current read-only snapshot.
  *   From the snapshot it derives:
@@ -42,7 +42,6 @@
 import { applicationStateManager } from "../state/applicationStateManager.js";
 import { placeholderCasesForCategory } from "./queuePlaceholders.js";
 import { QueueHeader } from "./queueHeader.js";
-import { QueueSummary } from "./queueSummary.js";
 import { QueueList } from "./queueList.js";
 import { QueueFooter } from "./queueFooter.js";
 
@@ -83,7 +82,6 @@ export function InvestigationQueueScreen(snapshot = null) {
          data-presentation="${presentation}">
 
       ${QueueHeader(selectedCategory)}
-      ${QueueSummary()}
       ${QueueList({ cases, selectedCaseId })}
       ${QueueFooter()}
 

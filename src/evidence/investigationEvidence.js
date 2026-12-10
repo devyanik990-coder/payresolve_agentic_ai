@@ -78,47 +78,6 @@ function renderTransactionRows(transactions = []) {
     </tr>`).join("");
 }
 
-function renderEvidenceTraceability(investigation) {
-  const agents = Array.isArray(investigation.agents) ? investigation.agents : [];
-  const contributors = agents
-    .map((agent) => ({
-      name: agent.name || "Agent",
-      finding: agent.finding || agent.analysis?.primary || "No finding recorded",
-      evidence: Array.isArray(agent.supportingEvidence)
-        ? agent.supportingEvidence
-        : Array.isArray(agent.analysis?.evidence)
-          ? agent.analysis.evidence
-          : [],
-      status: agent.validationState || agent.status || "Unknown",
-    }))
-    .filter((item) => item.evidence.length > 0);
-
-  if (!contributors.length) {
-    return `<p class="evidence-empty-inline">No validated evidence traceability has been recorded.</p>`;
-  }
-
-  return `
-    <div class="evidence-traceability" role="table" aria-label="Evidence traceability">
-      <div class="evidence-traceability__header" role="row">
-        <div role="columnheader">Contributor</div>
-        <div role="columnheader">Finding supported</div>
-        <div role="columnheader">Evidence</div>
-      </div>
-      ${contributors.map((item) => `
-        <details class="evidence-traceability__row">
-          <summary>
-            <span class="evidence-traceability__agent">${escapeHtml(item.name)}</span>
-            <span class="evidence-traceability__finding">${escapeHtml(item.finding)}</span>
-            <span class="evidence-traceability__count">${item.evidence.length} item${item.evidence.length === 1 ? "" : "s"}</span>
-          </summary>
-          <div class="evidence-traceability__details">
-            <p class="evidence-traceability__status">Validation: ${escapeHtml(item.status)}</p>
-            <ul>${item.evidence.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>
-          </div>
-        </details>`).join("")}
-    </div>`;
-}
-
 export function InvestigationEvidence(snapshot = null) {
   const investigation = snapshot ? snapshot.currentInvestigation : null;
   if (!investigation) return emptyEvidence();
@@ -133,7 +92,7 @@ export function InvestigationEvidence(snapshot = null) {
         <div>
           <p class="evidence-panel__eyebrow">Investigation Evidence</p>
           <h3 class="evidence-panel__id" data-field="investigationId">${escapeHtml(investigation.id)}</h3>
-          <p class="evidence-panel__subtitle">Aggregate evidence characteristics and traceability for the investigation.</p>
+          <p class="evidence-panel__subtitle">Aggregate evidence characteristics for the investigation.</p>
         </div>
         <span class="evidence-panel__badge" aria-label="Evidence">Evidence</span>
       </header>
@@ -174,14 +133,5 @@ export function InvestigationEvidence(snapshot = null) {
         </div>
       </section>
 
-      <section class="evidence-section" aria-label="Evidence traceability">
-        <div class="evidence-section__heading">
-          <div>
-            <h4>Evidence Traceability</h4>
-            <p>Expand a finding only when its supporting facts need inspection.</p>
-          </div>
-        </div>
-        ${renderEvidenceTraceability(investigation)}
-      </section>
     </div>`;
 }
