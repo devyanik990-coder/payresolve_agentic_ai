@@ -40,9 +40,8 @@
  *   FS-03 §7.1 (initial selection), §9 (case selection); TDD-01 §4.3/§4.4;
  *   Implementation Blueprint v1.1 §3.4, §3.5, §7.
  *
- * NOTE: No business logic. KPI titles/descriptions are static labels
- * (FS-02 §4); queue cases are deterministic workflow placeholders
- * (queuePlaceholders), not computed metrics or real payment data.
+ * NOTE: No business logic. Queue cases are deterministic workflow
+ * placeholders (queuePlaceholders), not computed metrics or real payment data.
  * =====================================================================
  */
 
@@ -54,25 +53,6 @@ import {
   requestCaseSelection,
 } from "../queue/queueController.js";
 import { showInvestigation } from "../navigation/screenNavigator.js";
-
-const PLACEHOLDER_VALUE = "--";
-
-/**
- * The nine KPIs defined by FS-02 §4, in document order. `title` is the
- * defined KPI name; `description` is a static label of the KPI's meaning
- * (FS-02 §4). No values or units are computed (DR-09).
- */
-export const KPI_DEFINITIONS = Object.freeze([
-  { title: "Authorization Rate", description: "Share of attempts authorized" },
-  { title: "Approval Rate", description: "Share of attempts approved" },
-  { title: "Decline Rate", description: "Share of attempts declined" },
-  { title: "Revenue at Risk", description: "Exposed revenue in the window" },
-  { title: "Open Investigations", description: "Investigations currently open" },
-  { title: "Critical Investigations", description: "Open, highest-urgency investigations" },
-  { title: "Average Resolution Time", description: "Mean time to a closed case" },
-  { title: "Recovered Revenue", description: "Revenue recovered from actions" },
-  { title: "Merchant Health Score", description: "Overall merchant health indicator" },
-]);
 
 /**
  * Read-only availability guard: confirms the single Application State
@@ -86,29 +66,18 @@ export function isStateManagerAvailable() {
   );
 }
 
-/** Build one KPITile (title + placeholder value + placeholder description). */
-function kpiTile(def) {
-  return `
-    <article class="kpi-tile" data-kpi-tile>
-      <p class="kpi-tile__title">${def.title}</p>
-      <p class="kpi-tile__value">${PLACEHOLDER_VALUE}</p>
-      <p class="kpi-tile__desc">${def.description}</p>
-    </article>`;
-}
-
 /**
  * Pure render of the Operations Dashboard for a given read-only snapshot.
  * The selected category is derived from the snapshot (never cached). The
  * Investigation Queue, Case Preview, Investigation Timeline,
- * Investigation Evidence, the Multi-Agent Workspace, and the Executive
- * Investigation Report are rendered as regions from the same snapshot.
+ * Investigation Evidence and the Multi-Agent Workspace are rendered as
+ * regions from the same snapshot.
  * @param {Object|null} [snapshot] the current read-only state snapshot
  * @returns {string} dashboard HTML
  */
 export function DashboardScreen(snapshot = null) {
   const selectedCategory = snapshot ? snapshot.selectedCategory : null;
   const managerState = isStateManagerAvailable() ? "available" : "unavailable";
-  const tiles = KPI_DEFINITIONS.map(kpiTile).join("");
 
   return `
     <div class="dashboard"
@@ -123,14 +92,6 @@ export function DashboardScreen(snapshot = null) {
         </div>
         <span class="dashboard__phase-tag">Live</span>
       </header>
-
-      <section class="dashboard__section kpi-summary" aria-label="Operational KPIs">
-        <div class="dashboard__section-head">
-          <h3 class="dashboard__section-title">Operational KPIs</h3>
-          <span class="dashboard__section-tag">Placeholder</span>
-        </div>
-        <div class="kpi-board">${tiles}</div>
-      </section>
 
       ${PaymentHealthPanel(selectedCategory)}
 

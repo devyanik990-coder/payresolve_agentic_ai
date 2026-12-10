@@ -45,6 +45,7 @@ import { applicationStateManager } from "../state/applicationStateManager.js";
 import { mountDashboard } from "../dashboard/dashboardScreen.js";
 import { InvestigationScreen } from "../investigation/investigationScreen.js";
 import { syncWorkspaceStatuses } from "../workspace/agentExecutionController.js";
+import { DecisionControl, recordHumanDecision } from "../investigation/decisionControl.js";
 
 /** @type {{ container: Element, render: (m: string) => void } | null} */
 let outletRef = null;
@@ -74,7 +75,58 @@ function mountInvestigation() {
 
   const onClick = (event) => {
     const back = event.target.closest('[data-nav="back"]');
-    if (back && outletRef.container.contains(back)) showDashboard();
+    if (back && outletRef.container.contains(back)) {
+      showDashboard();
+      return;
+    }
+
+    const action = event.target.closest('[data-decision-action]');
+    if (!action || !outletRef.container.contains(action)) return;
+
+    const decisionRegion = action.closest('[data-region="human-decision"]');
+    const actionName = action.dataset.decisionAction;
+
+    try {
+      if (actionName === "override") {
+        const form = decisionRegion?.querySelector('[data-override-form]');
+        if (form) form.hidden = false;
+        return;
+      }
+
+      if (actionName === "cancel-override") {
+        const form = decisionRegion?.querySelector('[data-override-form]');
+        if (form) form.hidden = true;
+        return;
+      }
+
+      if (actionName === "confirm-override") {
+        const rationale = decisionRegion?.querySelector("#override-rationale")?.value || "";
+        recordHumanDecision("Override", { rationale });
+      } else if (actionName === "approve") {
+        recordHumanDecision("Approve");
+      } else if (actionName === "escalate") {
+        recordHumanDecision("Escalate");
+      }
+
+      // Re-render the investigation screen from the single state source so
+      // the recorded decision immediately replaces the controls. Keep the
+      // existing navigation listener mounted exactly once.
+      outletRef.render(InvestigationScreen(applicationStateManager.getState()));
+      syncWorkspaceStatuses();
+    } catch (error) {
+      const message = decisionRegion?.querySelector('[data-decision-error]');
+      if (message) {
+        message.textContent = error.message;
+        message.hidden = false;
+      } else if (decisionRegion) {
+        const errorNode = document.createElement("p");
+        errorNode.className = "decision-panel__error";
+        errorNode.dataset.decisionError = "true";
+        errorNode.setAttribute("role", "alert");
+        errorNode.textContent = error.message;
+        decisionRegion.appendChild(errorNode);
+      }
+    }
   };
   outletRef.container.addEventListener("click", onClick);
 

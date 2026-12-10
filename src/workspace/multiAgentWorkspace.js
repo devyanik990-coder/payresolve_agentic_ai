@@ -9,7 +9,7 @@
  * Purpose:
  *   The Multi-Agent Investigation Workspace region (rendered inside
  *   DashboardScreen, beneath the Investigation Evidence). It presents the
- *   six investigation agents as a grid of Agent Cards. This phase is the
+ *   four investigation agents as a grid of Agent Cards. This phase is the
  *   workspace UI ONLY — no AI, no orchestration, no execution.
  *
  * State discipline (read-only):
@@ -23,7 +23,7 @@
  *
  * Reuse:
  *   Every agent is rendered by the SINGLE reusable AgentCard component
- *   (agentCard.js) — there is no per-agent implementation. The six agents
+ *   (agentCard.js) — there is no per-agent implementation. The four agents
  *   themselves are the deterministic placeholders built by the
  *   Investigation Engine (buildInvestigation → agents).
  *

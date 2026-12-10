@@ -1,0 +1,11 @@
+{
+  "name": "payresolve-ai-mvp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:phase-a": "node tests/phaseAOrchestration.test.mjs",
+    "test:human-decision": "node tests/humanDecision.test.mjs",
+    "test": "npm run test:phase-a && npm run test:human-decision && npm run test:final-ui",
+    "test:final-ui": "node tests/finalPresentationAndStatus.test.mjs"
+  }
+}

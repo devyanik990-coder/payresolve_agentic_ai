@@ -1,7 +1,7 @@
 /**
  * =====================================================================
  * PayResolve AI — src/investigation/investigationEngine.js
- * Phase 6.1 — Investigation Engine Foundation (ARC-01)
+ * Phase A — Four-Agent Investigation Orchestration
  * ---------------------------------------------------------------------
  * Module (TDD-01):        Investigation Engine
  * Blueprint area (§2/§3): src/investigation/
@@ -42,19 +42,20 @@
  *              orphaned investigation survives; only one ever exists.
  *
  * Scope (Phase 6.1 — foundation only; ARC-01 §13):
- *   Minimal, deterministic Investigation Object. NO AI, LLM, evidence,
- *   timeline, agents, recommendations, root cause, report, workflow, or
- *   business reasoning — those are future phases.
+ *   Deterministic investigation construction plus the Phase A four-agent
+ *   orchestration lifecycle. Transaction data and aggregate context are
+ *   available as investigation inputs; evidence, findings, confidence,
+ *   validation, and timeline milestones accumulate through orchestration.
  *
  * Referenced documentation:
- *   ARC-01 (Investigation Engine Architecture Contract); FS-01 §5.2
- *   (single source of truth), §7 (transitions), §8 (destruction),
- *   INV-1/INV-4 (one investigation); TDD-01 §4.6; Implementation
- *   Blueprint v1.1 §3.7.
+ *   FS-01 (single source of truth and lifecycle), FS-04 (four-agent
+ *   investigation workflow), FS-06 (state/workflow), TDD-01/TDD-02,
+ *   DIG-01, IVC-01, and the Phase A implementation baseline.
  * =====================================================================
  */
 
 import { applicationStateManager } from "../state/applicationStateManager.js";
+import { AgentOrchestrator } from "../agents/agentOrchestrator.js";
 
 /**
  * Construct the deterministic Investigation Object for a selected case.
@@ -67,90 +68,62 @@ import { applicationStateManager } from "../state/applicationStateManager.js";
  * @returns {Readonly<Object>} the canonical Investigation Object
  */
 export function buildInvestigation(selectedCase) {
+  const transactions = Array.isArray(selectedCase.transactions)
+    ? selectedCase.transactions
+    : [];
   return Object.freeze({
     id: `INV-${selectedCase.id}`, // deterministic identity derived from the case
     caseId: selectedCase.id, // link back to the source case
     category: selectedCase.category, // the case's failure category
     case: selectedCase, // the (already frozen) source case descriptor
+    transactions, // authoritative transaction-level evidence collection
+    aggregate: buildInvestigationAggregate(selectedCase),
     status: "Initialized", // minimal, fixed lifecycle marker (not AI/business state)
-    timeline: buildInvestigationTimeline(selectedCase), // deterministic lifecycle events
-    evidence: buildInvestigationEvidence(selectedCase), // deterministic supporting evidence
+    // Timeline and evidence are intentionally empty at initialization. They
+    // accumulate from the orchestration lifecycle as agents produce validated
+    // findings/evidence. Transaction data and aggregate context remain
+    // available as authoritative investigation inputs.
+    timeline: Object.freeze([]),
+    evidence: Object.freeze([]),
     agents: buildInvestigationAgents(selectedCase), // deterministic agent placeholders (workspace)
   });
 }
 
-/**
- * Construct the deterministic investigation-lifecycle timeline for a case
- * (Phase 6.3). This is the ONLY timeline data added to the Investigation
- * Object: a fixed, ordered sequence of lifecycle events whose details are
- * drawn EXCLUSIVELY from values that already exist on the deterministic
- * placeholder case (no fabricated events, no timestamps generated at
- * runtime, no AI/business reasoning). The SAME case always yields the SAME
- * events. Frozen so consumers cannot mutate it.
- *
- * Note: this is a field WITHIN the Investigation Object, distinct from the
- * top-level `timeline` state slot governed by the destruction contract
- * (that FS-04 slot is untouched here).
- *
- * @param {Object} selectedCase the current selected case descriptor
- * @returns {ReadonlyArray<Readonly<{title: string, detail: string}>>}
- */
-function buildInvestigationTimeline(selectedCase) {
-  return Object.freeze([
-    Object.freeze({ title: "Investigation Created", detail: selectedCase.createdTimestamp }),
-    Object.freeze({ title: "Case Assigned", detail: selectedCase.assignedQueue }),
-    Object.freeze({ title: "Case Loaded", detail: selectedCase.id }),
-    Object.freeze({ title: "Case Ready for Analysis", detail: selectedCase.lastUpdated }),
-  ]);
+function buildInvestigationAggregate(selectedCase) {
+  const transactions = Array.isArray(selectedCase.transactions)
+    ? selectedCase.transactions
+    : [];
+  const unique = (field) => Object.freeze(
+    [...new Set(transactions.map((t) => t[field]).filter(Boolean))]
+  );
+  const revenueAtRisk = transactions.reduce((sum, t) => {
+    const value = Number(String(t.revenueAtRisk ?? "0").replace(/,/g, ""));
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  return Object.freeze({
+    transactionCount: transactions.length,
+    revenueAtRisk: Number(revenueAtRisk.toFixed(2)),
+    merchants: unique("merchant"),
+    issuers: unique("issuer"),
+    gateways: unique("gateway"),
+    networks: unique("network"),
+    acquirers: unique("acquirer"),
+    groupingType: selectedCase.groupingContext?.type || null,
+    groupingDescription: selectedCase.groupingContext?.description || null,
+  });
 }
 
 /**
- * Construct the deterministic supporting evidence for a case (Phase 6.4).
- * This is the ONLY evidence data added to the Investigation Object: a
- * fixed, ordered set of label/value items whose values are drawn
- * EXCLUSIVELY from information already present on the deterministic
- * placeholder case (no fabricated evidence, no analysis, no scoring, no
- * ranking, no confidence/risk). The SAME case always yields the SAME
- * evidence. Frozen so consumers cannot mutate it.
+ * Construct the four investigation-agent descriptors for a case.
  *
- * Note: this is a field WITHIN the Investigation Object, distinct from the
- * top-level `evidence` state slot governed by the destruction contract
- * (that FS-04 slot is untouched here).
+ * These descriptors are the workspace-facing representation of the four
+ * normative investigation roles. Execution state, findings, evidence,
+ * confidence, and validation are populated by the Phase A orchestrator.
+ * The deterministic reasoning functions below remain the business-logic
+ * source consumed by the specialist agent adapters.
  *
  * @param {Object} selectedCase the current selected case descriptor
- * @returns {ReadonlyArray<Readonly<{label: string, value: string}>>}
- */
-function buildInvestigationEvidence(selectedCase) {
-  return Object.freeze([
-    Object.freeze({ label: "Payment Amount", value: selectedCase.amount }),
-    Object.freeze({ label: "Currency", value: selectedCase.currency }),
-    Object.freeze({ label: "Gateway", value: selectedCase.gateway }),
-    Object.freeze({ label: "Network", value: selectedCase.network }),
-    Object.freeze({ label: "Issuer", value: selectedCase.issuer }),
-    Object.freeze({ label: "Acquirer", value: selectedCase.acquirer }),
-    Object.freeze({ label: "Authorization Timestamp", value: selectedCase.authorizationTimestamp }),
-    Object.freeze({ label: "Failure Reason", value: selectedCase.failureReason }),
-    Object.freeze({ label: "Assigned Queue", value: selectedCase.assignedQueue }),
-  ]);
-}
-
-/**
- * Construct the deterministic Multi-Agent Workspace agents for a case
- * (Phase 7.1; messages made investigation-specific in Phase 7.3). This is
- * the ONLY agent data on the Investigation Object: a fixed set of exactly
- * SIX agents, each with a fixed name, a fixed status ("Completed" for this
- * pre-execution phase), and a deterministic message ASSEMBLED from values
- * already present on the investigation/case (no analysis, no calculation,
- * no invented facts). `lastUpdated` reuses an existing deterministic
- * timestamp (no invented timestamps). The SAME case always yields the
- * SAME agents.
- *
- * This is placeholder UI data ONLY — there is NO AI, NO orchestration, NO
- * execution, NO findings, NO confidence/scores. Future phases will drive
- * status/output; here every value is a fixed, frozen placeholder.
- *
- * @param {Object} selectedCase the current selected case descriptor
- * @returns {ReadonlyArray<Readonly<{name,status,message,lastUpdated}>>}
+ * @returns {ReadonlyArray<Readonly<Object>>}
  */
 /**
  * Phase 10.1 (refined) — Deterministic Root-Cause reasoning.
@@ -1078,6 +1051,12 @@ const SCENARIOS_BY_CATEGORY = Object.freeze({
  */
 function buildRootCauseReasoning(c) {
   const category = categoryOf(c);
+  const a = buildInvestigationAggregate(c);
+  const aggregateEvidence = [
+    `${a.transactionCount} failed transactions share the ${a.groupingType || "case"} investigation grouping.`,
+    `The observed failure signal is consistent across ${a.transactionCount} transaction${a.transactionCount === 1 ? "" : "s"}.`,
+    `The affected set spans ${a.issuers.length} issuer${a.issuers.length === 1 ? "" : "s"}, ${a.gateways.length} gateway${a.gateways.length === 1 ? "" : "s"}, and ${a.networks.length} network${a.networks.length === 1 ? "" : "s"}.`,
+  ];
   const base = (ROOT_CAUSE_BY_CATEGORY[category] || ROOT_CAUSE_FALLBACK)(c);
   const scenario =
     (SCENARIOS_BY_CATEGORY[category] &&
@@ -1088,8 +1067,8 @@ function buildRootCauseReasoning(c) {
   return Object.freeze({
     primary: r.primary,
     confidence: r.confidence,
-    evidence: Object.freeze(r.evidence),
-    reasoning: r.reasoning,
+    evidence: Object.freeze([...aggregateEvidence, ...r.evidence]),
+    reasoning: `${r.reasoning} The conclusion is evaluated across the grouped transaction set rather than a single payment attempt.`,
   });
 }
 
@@ -1100,7 +1079,7 @@ function buildRootCauseReasoning(c) {
  * impacted, how severe, why it matters operationally) by interpreting
  * existing investigation data — it does not merely repeat the raw fields
  * shown in Case Preview / Evidence / Executive Report. Returns the same
- * GENERIC `analysis` structure used by the Root Cause Agent:
+ * GENERIC `analysis` structure used by the Pattern & Root Cause Agent:
  *   { primary, confidence, evidence: string[], reasoning: string }
  *
  * Confidence reflects the CERTAINTY of the assessment, not severity: it is
@@ -1115,6 +1094,7 @@ function buildRootCauseReasoning(c) {
  * @returns {Readonly<{primary:string,confidence:string,evidence:ReadonlyArray<string>,reasoning:string}>}
  */
 function buildBusinessImpactReasoning(c) {
+  const a = buildInvestigationAggregate(c);
   // Business severity is derived deterministically from the case priority
   // and expressed in the text (not encoded in the confidence pill).
   const SEVERITY_BY_PRIORITY = {
@@ -1125,15 +1105,15 @@ function buildBusinessImpactReasoning(c) {
   const severity = SEVERITY_BY_PRIORITY[c.priority] || "moderate";
 
   return Object.freeze({
-    primary: `Business impact is ${severity}: merchant ${c.merchant}'s authorization in ${c.region} remains unresolved.`,
+    primary: `Business impact is ${severity}: ${a.transactionCount} failed authorizations leave ${a.revenueAtRisk.toFixed(2)} ${c.currency} at risk across the investigation set.`,
     // Certainty of the assessment (deterministic data), not severity.
     confidence: "High",
     evidence: Object.freeze([
-      `Revenue at risk is ${c.revenueAtRisk} ${c.currency}.`,
+      `${a.transactionCount} failed transactions contribute ${a.revenueAtRisk.toFixed(2)} ${c.currency} of revenue at risk.`,
       `${c.priority} priority; assigned to ${c.assignedQueue}.`,
-      `Merchant ${c.merchant} authorization in ${c.region} is not yet resolved.`,
+      `The affected set spans ${a.merchants.length} merchant${a.merchants.length === 1 ? "" : "s"} and ${a.issuers.length} issuer${a.issuers.length === 1 ? "" : "s"}.`,
     ]),
-    reasoning: `With ${c.priority.toLowerCase()} priority, delayed authorization may affect ${c.merchant}'s payment completion and customer experience; ${c.assignedQueue} should prioritize resolution to limit exposure.`,
+    reasoning: `With ${c.priority.toLowerCase()} priority, delayed resolution across ${a.transactionCount} failed authorizations may affect payment completion and customer experience; ${c.assignedQueue} should prioritize resolution to limit the aggregated exposure.`,
   });
 }
 
@@ -1166,6 +1146,7 @@ function buildBusinessImpactReasoning(c) {
  */
 function buildOperationsReasoning(c) {
   const category = categoryOf(c);
+  const a = buildInvestigationAggregate(c);
   const base = (OPERATIONS_BY_CATEGORY[category] || OPERATIONS_FALLBACK)(c);
   const scenario =
     (SCENARIOS_BY_CATEGORY[category] &&
@@ -1176,58 +1157,54 @@ function buildOperationsReasoning(c) {
   return Object.freeze({
     primary: r.primary,
     confidence: r.confidence,
-    evidence: Object.freeze(r.evidence),
-    reasoning: r.reasoning,
+    evidence: Object.freeze([
+      `${a.transactionCount} failed transactions require the same operational review.`,
+      `Grouping context: ${a.groupingType || "case"}.`,
+      ...r.evidence,
+    ]),
+    reasoning: `${r.reasoning} The recommendation is applied to the grouped investigation set, with the human analyst retaining the final decision.`,
   });
 }
 
 function buildInvestigationAgents(selectedCase) {
   const c = selectedCase;
+  const a = buildInvestigationAggregate(c);
 
-  // Phase 10.1 (refined) — four agents: manage → diagnose → assess → operate.
-  // Each message is ASSEMBLED (string concatenation only) from values that
-  // already exist on the investigation/case — no invented facts. Every
-  // message includes at least one per-case value so outputs change with the
-  // selected case/category. Deterministic: same case → same messages.
+  // Phase A — exactly four investigation agents. The existing deterministic
+  // analysis objects are retained as the engine's business-logic source and
+  // are consumed by the specialist agent adapters during orchestration.
   const AGENTS = [
     [
       "Investigation Manager",
-      `Investigation initialized · Case ${c.id} assigned · Investigation ready`,
+      `Investigation initialized · Case ${c.id} assigned · ${a.transactionCount} grouped transactions`,
     ],
     [
-      "Root Cause Agent",
-      `Failure reason: ${c.failureReason} · Auth ${c.authorizationTimestamp}`,
+      "Pattern & Root Cause Agent",
+      `Failure pattern analysis · ${a.transactionCount} transactions · ${a.groupingType || "case"} grouping`,
+      buildRootCauseReasoning(c),
     ],
     [
       "Business Impact Agent",
-      `Revenue at risk: ${c.revenueAtRisk} ${c.currency} · Amount: ${c.amount} ${c.currency} · Case ${c.id}`,
+      `Business impact assessment · ${a.revenueAtRisk.toFixed(2)} ${c.currency} at risk · Case ${c.id}`,
+      buildBusinessImpactReasoning(c),
     ],
     [
-      // Operations Agent (Phase 10.3): the message surfaces the operational
-      // context; a generic deterministic `analysis` (below) recommends the
-      // next operational action for a Payment Operations analyst.
-      "Operations Agent",
-      `Queue: ${c.assignedQueue} · Status: ${c.status} · Priority: ${c.priority} · Case ${c.id}`,
+      "Operations & Recovery Agent",
+      `Operational/recovery assessment · Queue ${c.assignedQueue} · Priority ${c.priority}`,
+      buildOperationsReasoning(c),
     ],
   ];
 
-  // Agents that reason carry a generic, deterministic `analysis` structure
-  // (rendered by the generic AgentCard). This name→analysis map keeps the
-  // attachment clean and extensible (e.g. the Operations Agent later). Other
-  // agents omit `analysis` and therefore render exactly as before.
-  const analyses = {
-    "Root Cause Agent": buildRootCauseReasoning(c),
-    "Business Impact Agent": buildBusinessImpactReasoning(c),
-    "Operations Agent": buildOperationsReasoning(c),
-  };
   return Object.freeze(
-    AGENTS.map(([name, message]) =>
+    AGENTS.map(([name, message, analysis]) =>
       Object.freeze({
         name,
-        status: "Completed", // fixed placeholder status (no execution in this phase)
-        message, // deterministic message assembled from existing investigation values
-        lastUpdated: c.lastUpdated, // reuse an existing deterministic timestamp
-        ...(analyses[name] ? { analysis: analyses[name] } : {}),
+        status: "Pending",
+        completionState: "Pending",
+        validationState: "Pending",
+        message,
+        lastUpdated: c.lastUpdated,
+        ...(analysis ? { analysis } : {}),
       })
     )
   );
@@ -1251,11 +1228,134 @@ export function reconcileInvestigation(snapshot) {
   if (selectedCase == null) return false;
 
   const current = snapshot.currentInvestigation;
-  if (current && current.caseId === selectedCase.id) return false; // up to date
+  if (current && current.caseId === selectedCase.id) return false;
 
-  applicationStateManager.replaceCurrentInvestigation(
-    buildInvestigation(selectedCase)
-  ); // request only — the State Manager owns the mutation + refresh
+  // The Investigation Engine remains the sole constructor/replacer of
+  // currentInvestigation. Orchestration advances immutable investigation
+  // snapshots through this same ownership path.
+  const initial = buildInvestigation(selectedCase);
+  applicationStateManager.replaceCurrentInvestigation(initial);
+
+  const orchestrator = new AgentOrchestrator();
+  orchestrator.run(initial, {
+    onTransition: (orchestration) => {
+      const currentInvestigation =
+        applicationStateManager.getState().currentInvestigation;
+      if (!currentInvestigation || currentInvestigation.id !== initial.id) return;
+
+      const nextAgents = currentInvestigation.agents.map((agent) => {
+        const output = orchestration.outputs[agent.name];
+        if (!output) return agent;
+
+        const isActive = orchestration.activeStage === agent.name;
+        const status =
+          orchestration.status === "Failed" && isActive
+            ? "Failed"
+            : isActive
+              ? "Running"
+              : output.completionState === "Completed"
+                ? "Completed"
+                : agent.status;
+
+        return Object.freeze({
+          ...agent,
+          status,
+          completionState: output.completionState || agent.completionState,
+          validationState: output.validationState || agent.validationState,
+          ...(output.finding
+            ? { finding: output.finding }
+            : {}),
+          ...(output.supportingEvidence
+            ? { supportingEvidence: Object.freeze([...output.supportingEvidence]) }
+            : {}),
+          ...(output.confidence
+            ? { confidence: output.confidence }
+            : {}),
+        });
+      });
+
+      // Evidence is an investigation-level collection populated only from
+      // validated agent outputs. The initial investigation starts empty, so
+      // raw transaction/aggregate context is not duplicated into this view.
+      const nextEvidence = [...(currentInvestigation.evidence || [])];
+      for (const [name, evidence] of Object.entries(orchestration.evidenceContributions || {})) {
+        for (const item of evidence) {
+          const label = `${name} Evidence`;
+          if (!nextEvidence.some((e) => e.label === label && e.value === item)) {
+            nextEvidence.push(Object.freeze({ label, value: item }));
+          }
+        }
+      }
+
+      // A transition snapshot may be emitted both when a stage becomes
+      // active and when that stage finishes. Timeline entries must represent
+      // completed investigative milestones, not every internal orchestration
+      // snapshot. Therefore append an agent-completed event only when the
+      // corresponding validated output exists and that event is not already
+      // present. This prevents duplicate entries such as Pattern & Root
+      // Cause Agent Completed.
+      const nextTimeline = [...(currentInvestigation.timeline || [])];
+      const completedStages = Object.entries(orchestration.outputs || {})
+        .filter(([, output]) => output?.completionState === "Completed")
+        .map(([name]) => name);
+
+      for (const name of completedStages) {
+        const title = `${name} Completed`;
+        if (!nextTimeline.some((entry) => entry.title === title)) {
+          nextTimeline.push(
+            Object.freeze({ title, detail: name })
+          );
+        }
+      }
+
+      if (orchestration.status === "Failed" && orchestration.activeStage) {
+        const title = `${orchestration.activeStage} Failed`;
+        if (!nextTimeline.some((entry) => entry.title === title)) {
+          nextTimeline.push(
+            Object.freeze({ title, detail: orchestration.activeStage })
+          );
+        }
+      }
+
+      if (orchestration.status === "Completed" &&
+          !nextTimeline.some((entry) => entry.title === "Investigation Completed")) {
+        nextTimeline.push(
+          Object.freeze({ title: "Investigation Completed", detail: initial.id })
+        );
+      }
+
+      const next = Object.freeze({
+        ...currentInvestigation,
+        status:
+          orchestration.status === "Completed"
+            ? "Investigation Complete"
+            : orchestration.status === "Failed"
+              ? "Investigation Failed"
+              : "Running",
+        agents: Object.freeze(nextAgents),
+        evidence: Object.freeze(nextEvidence),
+        timeline: Object.freeze(nextTimeline),
+        orchestration: Object.freeze({
+          status: orchestration.status,
+          activeStage: orchestration.activeStage,
+          executionOrder: orchestration.executionOrder,
+          outputs: orchestration.outputs,
+          findings: orchestration.findings,
+          evidenceContributions: orchestration.evidenceContributions,
+          confidence: orchestration.confidence,
+          validationResults: orchestration.validationResults,
+          overallConsistency: orchestration.managerValidation?.valid ?? null,
+          failure: orchestration.failure,
+          ...(orchestration.managerValidation
+            ? { managerValidation: orchestration.managerValidation }
+            : {}),
+        }),
+      });
+
+      applicationStateManager.replaceCurrentInvestigation(next);
+    },
+  });
+
   return true;
 }
 

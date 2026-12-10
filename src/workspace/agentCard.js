@@ -29,7 +29,10 @@
 
 /** Map an agent status to a status-pill modifier (visual tone only). */
 function statusTone(status) {
-  return status === "Completed" ? "completed" : "pending";
+  if (status === "Completed") return "completed";
+  if (status === "Running") return "running";
+  if (status === "Failed") return "failed";
+  return "pending";
 }
 
 /**

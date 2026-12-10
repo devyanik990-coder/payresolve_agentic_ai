@@ -41,11 +41,10 @@ function bootstrap() {
   // wiring — no presentation component invokes the engine (ARC-01 §11).
   activateInvestigationEngine();
 
-  // Activate the deterministic Agent Execution controller. It subscribes to
-  // the Application State Manager and, whenever a new investigation becomes
-  // active, resets the six agents to Pending and walks them through
-  // Running -> Completed in a fixed order/timing. It only updates status
-  // indicators — no application state, no Investigation Object changes.
+  // Activate the Agent Execution controller. It subscribes to the
+  // Application State Manager and reflects the persisted four-agent
+  // orchestration statuses onto the workspace. It performs no state or
+  // Investigation Object mutations.
   activateAgentExecution(outletElement);
 }
 

@@ -240,7 +240,7 @@ body {
 }
 
 /* =====================================================================
-   Operations Dashboard (Phase 4.1) — layout & KPI framework (placeholder)
+   Operations Dashboard (Phase 4.1) — layout
    ===================================================================== */
 
 /* Filled region body: replaces the centered dashed placeholder with a
@@ -323,44 +323,6 @@ body {
   padding: 1px 6px;
 }
 
-/* KPI board — nine KPITiles, responsive wrap */
-.kpi-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--space-2);
-}
-
-.kpi-tile {
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.kpi-tile__title {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.kpi-tile__value {
-  margin: 2px 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--color-text);
-  letter-spacing: 0.5px;
-}
-
-.kpi-tile__desc {
-  margin: 0;
-  font-size: 10.5px;
-  color: var(--color-text-muted);
-}
-
 /* Failure category cards — five placeholders, responsive wrap */
 .category-grid {
   display: grid;
@@ -419,10 +381,7 @@ body {
   margin: 0 auto;
 }
 
-/* Widen the KPI and category grids now that the dashboard is full width. */
-.screen-outlet .kpi-board {
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-}
+/* Widen the category grid now that the dashboard is full width. */
 .screen-outlet .category-grid {
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
@@ -813,6 +772,52 @@ body {
   overflow-wrap: anywhere;
 }
 
+
+/* Final MVP presentation cleanup: compact case context strip. */
+.case-preview--compact {
+  padding-bottom: var(--space-3);
+}
+.case-context-strip {
+  margin: 0;
+  padding-top: var(--space-3);
+  display: grid;
+  grid-template-columns: 0.7fr 2fr 1.35fr 0.7fr;
+  gap: var(--space-3);
+  align-items: center;
+}
+.case-context-strip .case-field {
+  min-width: 0;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+.case-context-strip .case-field__label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.case-context-strip .case-field__value {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.evidence-panel { padding: var(--space-4); }
+.evidence-section { padding-top: var(--space-3); }
+.evidence-section + .evidence-section { margin-top: var(--space-3); padding-top: var(--space-3); }
+.evidence-metrics { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-2); }
+.evidence-metric { padding: var(--space-2) var(--space-3); }
+.evidence-table { min-width: 720px; }
+.evidence-table th, .evidence-table td { padding: 7px 9px; }
+
+@media (max-width: 900px) {
+  .case-context-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .case-context-strip { grid-template-columns: 1fr; }
+}
+
 /* Empty state (no case selected). */
 .case-preview--empty { display: flex; }
 .case-empty {
@@ -939,12 +944,11 @@ body {
 .timeline-empty__text { margin: 0; font-size: 13px; color: var(--color-text-muted); max-width: 340px; }
 
 /* =====================================================================
-   Phase 6.4 — Investigation Evidence panel (read-only presentation)
+   Phase A — Investigation Evidence audit presentation
    ---------------------------------------------------------------------
-   A Dashboard region beneath the Investigation Timeline showing the
-   current investigation's deterministic supporting evidence (raw case
-   information). Presentation only; reuses the existing surface/tokens and
-   the Case Preview / Timeline design language.
+   Detailed evidence view: source context, transaction evidence, and compact
+   evidence traceability. This intentionally differs from the Multi-Agent
+   Workspace, which is focused on agent findings/reasoning.
    ===================================================================== */
 
 .evidence-panel {
@@ -955,7 +959,6 @@ body {
   padding: var(--space-4) var(--space-5);
 }
 
-/* Header — mirrors the Case Preview / Timeline header language. */
 .evidence-panel__header {
   display: flex;
   align-items: flex-start;
@@ -972,6 +975,7 @@ body {
   color: var(--color-text-muted);
 }
 .evidence-panel__id { margin: 2px 0 0; font-size: 18px; color: var(--color-header-accent); }
+.evidence-panel__subtitle { margin: 5px 0 0; font-size: 12px; color: var(--color-text-muted); }
 .evidence-panel__badge {
   flex: none;
   font-size: 10px;
@@ -984,30 +988,140 @@ body {
   padding: 3px 10px;
 }
 
-/* Evidence grid — label/value items (raw information, no analysis). */
-.evidence-grid {
-  margin: 0;
+.evidence-section { padding-top: var(--space-4); }
+.evidence-section + .evidence-section {
+  margin-top: var(--space-4);
   padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.evidence-section__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.evidence-section__heading h4 { margin: 0; font-size: 14px; color: var(--color-text); }
+.evidence-section__heading p { margin: 3px 0 0; font-size: 12px; color: var(--color-text-muted); }
+.evidence-section__count {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.evidence-metrics {
+  margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: var(--space-3);
 }
-.evidence-item {
+.evidence-metric {
   background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--space-3) var(--space-4);
 }
-.evidence-item__label {
-  margin: 0 0 2px;
-  font-size: 11px;
+.evidence-metric__label {
+  margin: 0 0 3px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--color-text-muted);
 }
-.evidence-item__value { margin: 0; font-size: 13px; color: var(--color-text); overflow-wrap: anywhere; }
+.evidence-metric__value { margin: 0; font-size: 13px; color: var(--color-text); overflow-wrap: anywhere; }
 
-/* Empty state — matches the Case Preview / Timeline empty language. */
+.evidence-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.evidence-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 980px;
+  font-size: 12px;
+}
+.evidence-table th,
+.evidence-table td {
+  padding: 9px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+.evidence-table th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  white-space: nowrap;
+}
+.evidence-table td { color: var(--color-text); }
+.evidence-table tbody tr:last-child td { border-bottom: 0; }
+
+.evidence-traceability {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.evidence-traceability__header,
+.evidence-traceability__row summary {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.9fr) minmax(280px, 1.6fr) 90px;
+  gap: var(--space-4);
+  align-items: center;
+}
+.evidence-traceability__header {
+  padding: 9px 12px;
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+.evidence-traceability__row {
+  border-bottom: 1px solid var(--color-border);
+}
+.evidence-traceability__row:last-child { border-bottom: 0; }
+.evidence-traceability__row summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 12px 11px 32px;
+  font-size: 12px;
+  min-height: 0;
+}
+.evidence-traceability__row summary::-webkit-details-marker { display: none; }
+.evidence-traceability__row summary::before {
+  content: "›";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.evidence-traceability__row[open] summary::before { content: "⌄"; }
+.evidence-traceability__agent { font-weight: 700; color: var(--color-text); min-width: 0; }
+.evidence-traceability__finding { color: var(--color-text); min-width: 0; overflow-wrap: anywhere; }
+.evidence-traceability__count { color: var(--color-text-muted); text-align: right; white-space: nowrap; justify-self: end; }
+.evidence-traceability__details {
+  margin: 0 12px 12px 24px;
+  padding: 10px 12px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.evidence-traceability__status { margin: 0 0 6px; font-size: 11px; color: var(--color-text-muted); }
+.evidence-traceability__details ul { margin: 0; padding-left: 18px; }
+.evidence-traceability__details li { margin: 4px 0; font-size: 12px; color: var(--color-text); }
+
+.evidence-empty-inline { margin: 0; font-size: 12px; color: var(--color-text-muted); }
+
 .evidence-panel--empty { display: flex; }
 .evidence-empty {
   flex: 1;
@@ -1027,7 +1141,7 @@ body {
 /* =====================================================================
    Phase 7.1 — Multi-Agent Investigation Workspace (read-only presentation)
    ---------------------------------------------------------------------
-   A Dashboard region beneath the Investigation Evidence showing six
+   A Dashboard region beneath the Investigation Evidence showing four
    deterministic Agent Cards for the current investigation. Presentation
    only; reuses the existing surface/tokens and the panel design language.
    ===================================================================== */
@@ -1069,7 +1183,7 @@ body {
   padding: 3px 10px;
 }
 
-/* Agent grid — six reusable Agent Cards. */
+/* Agent grid — four reusable Agent Cards. */
 .agent-grid {
   padding-top: var(--space-4);
   display: grid;
@@ -1343,3 +1457,24 @@ body {
 .agent-analysis__evidence { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
 .agent-analysis__evidence-item { font-size: 12px; color: var(--color-text); }
 .agent-analysis__reasoning { margin: 2px 0 0; font-size: 12.5px; color: var(--color-text); line-height: 1.4; }
+
+/* Human Review & Decision — final MVP capability */
+.decision-panel { margin-top: 0; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.decision-panel__header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.decision-panel__eyebrow { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-muted); }
+.decision-panel__title { margin: 0; font-size: 16px; color: var(--color-text); }
+.decision-panel__description { margin: 6px 0 0; font-size: 13px; color: var(--color-text-muted); line-height: 1.45; }
+.decision-panel__badge { white-space: nowrap; padding: 5px 9px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 12px; font-weight: 700; }
+.decision-panel__actions, .decision-panel__override-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.decision-button { border: 1px solid var(--color-border); border-radius: 7px; padding: 8px 14px; background: var(--color-surface); color: var(--color-text); cursor: pointer; font-weight: 600; }
+.decision-button:hover { background: var(--color-surface-muted); }
+.decision-button--approve { border-color: #9fc9aa; }
+.decision-panel__override { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.decision-panel__override label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--color-text); }
+.decision-panel__override textarea { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid var(--color-border); border-radius: 7px; padding: 9px; font: inherit; color: var(--color-text); background: var(--color-surface); }
+.decision-panel__details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0 0; }
+.decision-panel__details div { min-width: 0; }
+.decision-panel__details dt { font-size: 11px; color: var(--color-text-muted); margin-bottom: 3px; }
+.decision-panel__details dd { margin: 0; font-size: 13px; color: var(--color-text); font-weight: 600; overflow-wrap: anywhere; }
+.decision-panel__note { margin: 14px 0 0; font-size: 11px; color: var(--color-text-muted); }
+.decision-panel__error { margin: 12px 0 0; font-size: 12px; color: #8a2d2d; }

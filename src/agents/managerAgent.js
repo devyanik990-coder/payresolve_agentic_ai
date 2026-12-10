@@ -1,29 +1,51 @@
 /**
- * =====================================================================
- * PayResolve AI — src/agents/managerAgent.js
- * Phase 2.1 — Project Skeleton (placeholder only; no implementation logic)
- * ---------------------------------------------------------------------
- * Module (TDD-01):        Agent Orchestrator (agent)
- * Blueprint area (§2/§3): src/agents/
+ * PayResolve AI — Investigation Manager
+ * Phase A: Four-agent investigation orchestration.
  *
- * Purpose:
- *   The Manager Agent — orchestrates the investigation, delegates, assembles the result and validates consistency.
- *
- * Responsibilities (deferred to a later build phase):
- *   - Consume all validated upstream outputs
- *   - append findings and at least one evidence item to currentInvestigation
- *   - expose confidence
- *   - never fabricate, decide or act
- *
- * Referenced documentation:
- *   PRD §13(7), §17; FS-01 §10.2-§10.3; FS-04 §5; DIG-01 IR-18/IR-19; Blueprint §3.8
- *
- * This file intentionally contains NO logic, NO state, NO UI behaviour,
- * NO navigation, NO investigation/agent logic, and NO hardcoded data.
- * Placeholder declarations only, per Implementation Blueprint v1.1 §5 Phase 1.
- * =====================================================================
+ * The Manager coordinates sequence and validates outputs. It does not
+ * perform specialist analysis or make the human business decision.
  */
-
-// Placeholder — Manager Agent. No agent logic in this phase.
 export class ManagerAgent {
+  constructor() {
+    this.name = "Investigation Manager";
+    this.role = "manager";
+  }
+
+  run(investigation) {
+    const a = investigation.aggregate || {};
+    const count = Number(a.transactionCount || investigation.transactions?.length || 0);
+    return Object.freeze({
+      agent: this.name,
+      stage: "Manager",
+      status: "Completed",
+      finding: `Investigation ${investigation.id} is ready for sequential specialist analysis of ${count} grouped failed transactions.`,
+      supportingEvidence: Object.freeze([
+        `${count} failed transactions are bound to investigation ${investigation.id}.`,
+        `Grouping context: ${a.groupingType || "case"}.`,
+      ]),
+      confidence: "High",
+      completionState: "Completed",
+      validationState: "Validated",
+    });
+  }
+
+  validateOverall(results) {
+    const required = ["Investigation Manager", "Pattern & Root Cause Agent",
+      "Business Impact Agent", "Operations & Recovery Agent"];
+    const valid = required.every((name) => {
+      const r = results[name];
+      return r && r.completionState === "Completed" && r.validationState === "Validated";
+    });
+    return Object.freeze({
+      valid,
+      status: valid ? "Validated" : "Blocked",
+      finding: valid
+        ? "All four investigation-agent outputs are complete, evidence-backed, and mutually consistent."
+        : "Investigation cannot be completed because one or more required agent outputs are incomplete or invalid.",
+      supportingEvidence: Object.freeze(
+        required.map((name) => `${name}: ${results[name]?.validationState || "Missing"}`)
+      ),
+      confidence: valid ? "High" : "Low",
+    });
+  }
 }

@@ -1,0 +1,256 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="assets/css/styles.css"><title>Evidence UI Review</title></head><body style="padding:24px"><div style="max-width:1500px;margin:auto">
+    <div class="evidence-panel" data-region="investigation-evidence" data-investigation="INV-DNH-003">
+      <header class="evidence-panel__header">
+        <div>
+          <p class="evidence-panel__eyebrow">Investigation Evidence</p>
+          <h3 class="evidence-panel__id" data-field="investigationId">INV-DNH-003</h3>
+          <p class="evidence-panel__subtitle">Detailed source evidence and audit context for the investigation.</p>
+        </div>
+        <span class="evidence-panel__badge" aria-label="Evidence">Evidence</span>
+      </header>
+
+      <section class="evidence-section" aria-label="Source investigation context">
+        <div class="evidence-section__heading">
+          <div>
+            <h4>Source Investigation Context</h4>
+            <p>Authoritative facts available to the investigation before and during agent reasoning.</p>
+          </div>
+        </div>
+        <dl class="evidence-metrics">
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Failed transactions</dt>
+      <dd class="evidence-metric__value">5</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Revenue at risk</dt>
+      <dd class="evidence-metric__value">9703.89 SGD</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Grouping context</dt>
+      <dd class="evidence-metric__value">gateway</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Merchants observed</dt>
+      <dd class="evidence-metric__value">TravelGo</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Issuers observed</dt>
+      <dd class="evidence-metric__value">Issuer Bank Alpha, Issuer Bank Bravo, Issuer Bank Charlie, Issuer Bank Delta</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Gateways observed</dt>
+      <dd class="evidence-metric__value">Cybersource</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Networks observed</dt>
+      <dd class="evidence-metric__value">Visa, Mastercard, American Express</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Assigned queue</dt>
+      <dd class="evidence-metric__value">Payment Operations L2</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Priority</dt>
+      <dd class="evidence-metric__value">Critical</dd>
+    </div>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">Failure signal</dt>
+      <dd class="evidence-metric__value">Authorization held for issuer fraud review.</dd>
+    </div></dl>
+      </section>
+
+      <section class="evidence-section" aria-label="Transaction evidence">
+        <div class="evidence-section__heading">
+          <div>
+            <h4>Transaction Evidence</h4>
+            <p>The grouped failed transactions that form the investigation's underlying evidence set.</p>
+          </div>
+          <span class="evidence-section__count">5 transactions</span>
+        </div>
+        <div class="evidence-table-wrap">
+          <table class="evidence-table">
+            <thead>
+              <tr>
+                <th>Transaction</th>
+                <th>Timestamp</th>
+                <th>Amount</th>
+                <th>Merchant</th>
+                <th>Issuer</th>
+                <th>Gateway</th>
+                <th>Failure signal</th>
+              </tr>
+            </thead>
+            <tbody>
+    <tr>
+      <td>TXN-DNH-003-01</td>
+      <td>2026-07-15T09:36:00Z</td>
+      <td>1557.18 SGD</td>
+      <td>TravelGo</td>
+      <td>Issuer Bank Alpha</td>
+      <td>Cybersource</td>
+      <td>Authorization held for issuer fraud review.</td>
+    </tr>
+    <tr>
+      <td>TXN-DNH-003-02</td>
+      <td>2026-07-15T09:47:00Z</td>
+      <td>1785.06 SGD</td>
+      <td>TravelGo</td>
+      <td>Issuer Bank Bravo</td>
+      <td>Cybersource</td>
+      <td>Authorization held for issuer fraud review.</td>
+    </tr>
+    <tr>
+      <td>TXN-DNH-003-03</td>
+      <td>2026-07-15T09:58:00Z</td>
+      <td>1899 SGD</td>
+      <td>TravelGo</td>
+      <td>Issuer Bank Charlie</td>
+      <td>Cybersource</td>
+      <td>Authorization held for issuer fraud review.</td>
+    </tr>
+    <tr>
+      <td>TXN-DNH-003-04</td>
+      <td>2026-07-15T10:09:00Z</td>
+      <td>2107.89 SGD</td>
+      <td>TravelGo</td>
+      <td>Issuer Bank Delta</td>
+      <td>Cybersource</td>
+      <td>Authorization held for issuer fraud review.</td>
+    </tr>
+    <tr>
+      <td>TXN-DNH-003-05</td>
+      <td>2026-07-15T10:20:00Z</td>
+      <td>2354.76 SGD</td>
+      <td>TravelGo</td>
+      <td>Issuer Bank Alpha</td>
+      <td>Cybersource</td>
+      <td>Authorization held for issuer fraud review.</td>
+    </tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="evidence-section" aria-label="Agent evidence contributions">
+        <div class="evidence-section__heading">
+          <div>
+            <h4>Agent Evidence Contributions</h4>
+            <p>Evidence recorded by the investigation agents. Expand a contributor to inspect its supporting facts.</p>
+          </div>
+        </div>
+        <div class="evidence-contributions">
+    <details class="evidence-contribution">
+      <summary>Investigation Manager Evidence</summary>
+      <ul>
+        <li>5 failed transactions are bound to investigation INV-DNH-003.</li><li>Grouping context: gateway.</li>
+      </ul>
+    </details>
+    <details class="evidence-contribution">
+      <summary>Pattern &amp; Root Cause Agent Evidence</summary>
+      <ul>
+        <li>5 failed transactions share the gateway investigation grouping.</li><li>The observed failure signal is consistent across 5 transactions.</li><li>The affected set spans 4 issuers, 1 gateway, and 3 networks.</li><li>Authentication completed successfully via Cybersource.</li><li>Multiple declined the 1899 SGD authorization without a specific error.</li><li>The APAC case (Multiple) was routed to Payment Operations L2.</li>
+      </ul>
+    </details>
+    <details class="evidence-contribution">
+      <summary>Business Impact Agent Evidence</summary>
+      <ul>
+        <li>5 failed transactions contribute 9703.89 SGD of revenue at risk.</li><li>Critical priority; assigned to Payment Operations L2.</li><li>The affected set spans 1 merchant and 4 issuers.</li>
+      </ul>
+    </details>
+    <details class="evidence-contribution">
+      <summary>Operations &amp; Recovery Agent Evidence</summary>
+      <ul>
+        <li>5 failed transactions require the same operational review.</li><li>Grouping context: gateway.</li><li>Multiple returned a generic decline without a specific reason.</li><li>Authentication completed successfully.</li><li>Payment Operations L2 currently owns the investigation.</li>
+      </ul>
+    </details></div>
+      </section>
+    </div><div style="height:32px"></div>
+    <div class="workspace-panel" data-region="multi-agent-workspace" data-investigation="INV-DNH-003">
+      <header class="workspace-panel__header">
+        <div>
+          <p class="workspace-panel__eyebrow">Multi-Agent Investigation Workspace</p>
+          <h3 class="workspace-panel__id" data-field="investigationId">INV-DNH-003</h3>
+        </div>
+        <span class="workspace-panel__badge" aria-label="Agents">4 Agents</span>
+      </header>
+      <div class="agent-grid">
+    <article class="agent-card" data-agent="Investigation Manager">
+      <header class="agent-card__header">
+        <h4 class="agent-card__name">Investigation Manager</h4>
+        <span class="agent-card__status agent-card__status--completed">Completed</span>
+      </header>
+      <p class="agent-card__output">Investigation initialized · Case DNH-003 assigned · 5 grouped transactions</p>
+      <p class="agent-card__updated">Last updated: 2026-07-15T10:21:00Z</p>
+    </article>
+    <article class="agent-card" data-agent="Pattern & Root Cause Agent">
+      <header class="agent-card__header">
+        <h4 class="agent-card__name">Pattern & Root Cause Agent</h4>
+        <span class="agent-card__status agent-card__status--completed">Completed</span>
+      </header>
+      <p class="agent-card__output">Failure pattern analysis · 5 transactions · gateway grouping</p>
+    <div class="agent-analysis">
+      <dl class="agent-analysis__facts">
+        <div class="agent-analysis__row">
+          <dt class="agent-analysis__label">Primary</dt>
+          <dd class="agent-analysis__value">The authorization was held for a temporary issuer fraud review.</dd>
+        </div>
+        <div class="agent-analysis__row">
+          <dt class="agent-analysis__label">Confidence</dt>
+          <dd class="agent-analysis__value">
+            <span class="agent-analysis__confidence agent-analysis__confidence--medium">Medium</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="agent-analysis__heading">Supporting evidence</p><ul class="agent-analysis__evidence"><li class="agent-analysis__evidence-item">5 failed transactions share the gateway investigation grouping.</li><li class="agent-analysis__evidence-item">The observed failure signal is consistent across 5 transactions.</li><li class="agent-analysis__evidence-item">The affected set spans 4 issuers, 1 gateway, and 3 networks.</li><li class="agent-analysis__evidence-item">Authentication completed successfully via Cybersource.</li><li class="agent-analysis__evidence-item">Multiple declined the 1899 SGD authorization without a specific error.</li><li class="agent-analysis__evidence-item">The APAC case (Multiple) was routed to Payment Operations L2.</li></ul>
+      <p class="agent-analysis__reasoning">The issuer placed the transaction under manual fraud review rather than approving or hard-declining it. The conclusion is evaluated across the grouped transaction set rather than a single payment attempt.</p>
+    </div>
+      <p class="agent-card__updated">Last updated: 2026-07-15T10:21:00Z</p>
+    </article>
+    <article class="agent-card" data-agent="Business Impact Agent">
+      <header class="agent-card__header">
+        <h4 class="agent-card__name">Business Impact Agent</h4>
+        <span class="agent-card__status agent-card__status--completed">Completed</span>
+      </header>
+      <p class="agent-card__output">Business impact assessment · 9703.89 SGD at risk · Case DNH-003</p>
+    <div class="agent-analysis">
+      <dl class="agent-analysis__facts">
+        <div class="agent-analysis__row">
+          <dt class="agent-analysis__label">Primary</dt>
+          <dd class="agent-analysis__value">Business impact is high: 5 failed authorizations leave 9703.89 SGD at risk across the investigation set.</dd>
+        </div>
+        <div class="agent-analysis__row">
+          <dt class="agent-analysis__label">Confidence</dt>
+          <dd class="agent-analysis__value">
+            <span class="agent-analysis__confidence agent-analysis__confidence--high">High</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="agent-analysis__heading">Supporting evidence</p><ul class="agent-analysis__evidence"><li class="agent-analysis__evidence-item">5 failed transactions contribute 9703.89 SGD of revenue at risk.</li><li class="agent-analysis__evidence-item">Critical priority; assigned to Payment Operations L2.</li><li class="agent-analysis__evidence-item">The affected set spans 1 merchant and 4 issuers.</li></ul>
+      <p class="agent-analysis__reasoning">With critical priority, delayed resolution across 5 failed authorizations may affect payment completion and customer experience; Payment Operations L2 should prioritize resolution to limit the aggregated exposure.</p>
+    </div>
+      <p class="agent-card__updated">Last updated: 2026-07-15T10:21:00Z</p>
+    </article>
+    <article class="agent-card" data-agent="Operations & Recovery Agent">
+      <header class="agent-card__header">
+        <h4 class="agent-card__name">Operations & Recovery Agent</h4>
+        <span class="agent-card__status agent-card__status--completed">Completed</span>
+      </header>
+      <p class="agent-card__output">Operational/recovery assessment · Queue Payment Operations L2 · Priority Critical</p>
+    <div class="agent-analysis">
+      <dl class="agent-analysis__facts">
+        <div class="agent-analysis__row">
+          <dt class="agent-analysis__label">Primary</dt>
+          <dd class="agent-analysis__value">Advise the customer to contact their issuer to clear the fraud review, then retry.</dd>
+        </div>
+        <div class="agent-analysis__row">
+          <dt class="agent-analysis__label">Confidence</dt>
+          <dd class="agent-analysis__value">
+            <span class="agent-analysis__confidence agent-analysis__confidence--high">High</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="agent-analysis__heading">Supporting evidence</p><ul class="agent-analysis__evidence"><li class="agent-analysis__evidence-item">5 failed transactions require the same operational review.</li><li class="agent-analysis__evidence-item">Grouping context: gateway.</li><li class="agent-analysis__evidence-item">Multiple returned a generic decline without a specific reason.</li><li class="agent-analysis__evidence-item">Authentication completed successfully.</li><li class="agent-analysis__evidence-item">Payment Operations L2 currently owns the investigation.</li></ul>
+      <p class="agent-analysis__reasoning">The transaction is under issuer fraud review, so clearing it with the issuer is the appropriate next step. The recommendation is applied to the grouped investigation set, with the human analyst retaining the final decision.</p>
+    </div>
+      <p class="agent-card__updated">Last updated: 2026-07-15T10:21:00Z</p>
+    </article></div>
+    </div></div></body></html>

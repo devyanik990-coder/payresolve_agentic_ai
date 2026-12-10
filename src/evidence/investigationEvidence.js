@@ -1,47 +1,26 @@
 /**
- * =====================================================================
  * PayResolve AI — src/evidence/investigationEvidence.js
- * Phase 6.4 — Investigation Evidence panel (read-only presentation)
- * ---------------------------------------------------------------------
- * Module (TDD-01):        Evidence (presentation)
- * Blueprint area (§2/§3): src/evidence/
+ * Compact, evidence-specific presentation.
  *
- * Purpose:
- *   The Investigation Evidence region (rendered inside DashboardScreen,
- *   beneath the Investigation Timeline). It presents the raw supporting
- *   information available for the active investigation — the evidence an
- *   investigator would have BEFORE any reasoning begins. It is the THIRD
- *   presentation consumer of the canonical Investigation Object (after
- *   Case Preview and Timeline), validating the ARC-01 data flow.
+ * Information hierarchy:
+ *   Case Preview      = case identity / business context / ownership
+ *   Investigation Evidence = aggregate evidence characteristics
+ *   Transaction Evidence   = underlying transaction records
+ *   Multi-Agent Workspace  = conclusions and recommendations
  *
- * State discipline (read-only):
- *   The panel OWNS NO application state. Its ONLY data dependency is
- *   `currentInvestigation`: it reads snapshot.currentInvestigation and its
- *   embedded `evidence` items — and nothing else. It NEVER reads
- *   selectedCase or selectedCategory, never constructs or mutates the
- *   Investigation Object, calls no setter, and wires no handlers. When the
- *   investigation changes, the Dashboard's single coherent subscription
- *   re-renders this region, so the evidence updates automatically
- *   (FS-01 §11 single refresh).
- *
- * No intelligence here:
- *   Evidence is raw information only. This panel performs NO analysis, NO
- *   scoring, NO ranking, NO classification, NO confidence/risk, and NO
- *   reasoning. The items are built deterministically by the Investigation
- *   Engine from values already present on the placeholder case; this panel
- *   only presents them.
- *
- * Explicitly NOT here (out of scope): NO agents, recommendations, root
- * cause, report, confidence/scores, or any future-phase content.
- *
- * Referenced documentation:
- *   FS-01 §3.3, §5.2 (single source of truth), §11 (refresh); ARC-01 §6/§9
- *   (downstream consumers read currentInvestigation); Implementation
- *   Blueprint v1.1 §3.9.
- * =====================================================================
+ * The same case-level fields are deliberately not repeated across these
+ * surfaces unless the transaction-level record itself requires the field.
  */
 
-/** The read-only empty state shown when there is no active investigation. */
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 function emptyEvidence() {
   return `
     <div class="evidence-panel evidence-panel--empty" data-region="investigation-evidence" data-investigation="">
@@ -53,42 +32,156 @@ function emptyEvidence() {
     </div>`;
 }
 
-/** One evidence item (label + raw value). Presentation only. */
-function evidenceItem(item) {
+function metricCard(label, value) {
   return `
-    <div class="evidence-item">
-      <dt class="evidence-item__label">${item.label}</dt>
-      <dd class="evidence-item__value">${item.value}</dd>
+    <div class="evidence-metric">
+      <dt class="evidence-metric__label">${escapeHtml(label)}</dt>
+      <dd class="evidence-metric__value">${escapeHtml(value)}</dd>
     </div>`;
 }
 
-/**
- * Pure render of the Investigation Evidence for a read-only snapshot.
- * Reads ONLY snapshot.currentInvestigation (and its `evidence`).
- * @param {Object|null} [snapshot=null] the current read-only state snapshot
- * @returns {string} the Investigation Evidence region HTML
- */
-export function InvestigationEvidence(snapshot = null) {
-  const investigation = snapshot ? snapshot.currentInvestigation : null;
-  const items =
-    investigation && Array.isArray(investigation.evidence)
-      ? investigation.evidence
-      : null;
+function renderAggregateContext(investigation) {
+  const aggregate = investigation.aggregate || {};
+  const transactions = Array.isArray(investigation.transactions) ? investigation.transactions : [];
+  const issuers = aggregate.issuers || [];
+  const networks = aggregate.networks || [];
+  const gateways = aggregate.gateways || [];
+  const acquirers = aggregate.acquirers || [];
 
-  // Gracefully handle the absence of an active investigation.
-  if (items == null || items.length === 0) return emptyEvidence();
+  // These metrics describe the evidence set rather than repeating the case
+  // snapshot shown above.
+  const metrics = [
+    ["Failed transactions", aggregate.transactionCount ?? transactions.length],
+    ["Grouping basis", aggregate.groupingType || "case"],
+    ["Issuer diversity", `${issuers.length} issuer${issuers.length === 1 ? "" : "s"}`],
+    ["Network diversity", `${networks.length} network${networks.length === 1 ? "" : "s"}`],
+    ["Gateway consistency", gateways.length === 1 ? "Single gateway observed" : `${gateways.length} gateways observed`],
+    ["Acquirer diversity", `${acquirers.length} acquirer${acquirers.length === 1 ? "" : "s"}`],
+  ];
+  return metrics.map(([label, value]) => metricCard(label, value)).join("");
+}
 
-  const rows = items.map(evidenceItem).join("");
+function renderTransactionRows(transactions = []) {
+  if (!transactions.length) {
+    return `<p class="evidence-empty-inline">No transaction-level evidence is available.</p>`;
+  }
+
+  return transactions.map((tx) => `
+    <tr>
+      <td>${escapeHtml(tx.transactionId)}</td>
+      <td>${escapeHtml(tx.authorizationTimestamp)}</td>
+      <td>${escapeHtml(`${tx.amount ?? "—"} ${tx.currency ?? ""}`.trim())}</td>
+      <td>${escapeHtml(tx.merchant)}</td>
+      <td>${escapeHtml(tx.gateway)}</td>
+      <td>${escapeHtml(tx.issuer)}</td>
+      <td>${escapeHtml(tx.network)}</td>
+    </tr>`).join("");
+}
+
+function renderEvidenceTraceability(investigation) {
+  const agents = Array.isArray(investigation.agents) ? investigation.agents : [];
+  const contributors = agents
+    .map((agent) => ({
+      name: agent.name || "Agent",
+      finding: agent.finding || agent.analysis?.primary || "No finding recorded",
+      evidence: Array.isArray(agent.supportingEvidence)
+        ? agent.supportingEvidence
+        : Array.isArray(agent.analysis?.evidence)
+          ? agent.analysis.evidence
+          : [],
+      status: agent.validationState || agent.status || "Unknown",
+    }))
+    .filter((item) => item.evidence.length > 0);
+
+  if (!contributors.length) {
+    return `<p class="evidence-empty-inline">No validated evidence traceability has been recorded.</p>`;
+  }
 
   return `
-    <div class="evidence-panel" data-region="investigation-evidence" data-investigation="${investigation.id}">
+    <div class="evidence-traceability" role="table" aria-label="Evidence traceability">
+      <div class="evidence-traceability__header" role="row">
+        <div role="columnheader">Contributor</div>
+        <div role="columnheader">Finding supported</div>
+        <div role="columnheader">Evidence</div>
+      </div>
+      ${contributors.map((item) => `
+        <details class="evidence-traceability__row">
+          <summary>
+            <span class="evidence-traceability__agent">${escapeHtml(item.name)}</span>
+            <span class="evidence-traceability__finding">${escapeHtml(item.finding)}</span>
+            <span class="evidence-traceability__count">${item.evidence.length} item${item.evidence.length === 1 ? "" : "s"}</span>
+          </summary>
+          <div class="evidence-traceability__details">
+            <p class="evidence-traceability__status">Validation: ${escapeHtml(item.status)}</p>
+            <ul>${item.evidence.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>
+          </div>
+        </details>`).join("")}
+    </div>`;
+}
+
+export function InvestigationEvidence(snapshot = null) {
+  const investigation = snapshot ? snapshot.currentInvestigation : null;
+  if (!investigation) return emptyEvidence();
+
+  const transactions = Array.isArray(investigation.transactions)
+    ? investigation.transactions
+    : [];
+
+  return `
+    <div class="evidence-panel" data-region="investigation-evidence" data-investigation="${escapeHtml(investigation.id)}">
       <header class="evidence-panel__header">
         <div>
           <p class="evidence-panel__eyebrow">Investigation Evidence</p>
-          <h3 class="evidence-panel__id" data-field="investigationId">${investigation.id}</h3>
+          <h3 class="evidence-panel__id" data-field="investigationId">${escapeHtml(investigation.id)}</h3>
+          <p class="evidence-panel__subtitle">Aggregate evidence characteristics and traceability for the investigation.</p>
         </div>
-        <span class="evidence-panel__badge" aria-label="Supporting information">Evidence</span>
+        <span class="evidence-panel__badge" aria-label="Evidence">Evidence</span>
       </header>
-      <dl class="evidence-grid">${rows}</dl>
+
+      <section class="evidence-section" aria-label="Evidence context">
+        <div class="evidence-section__heading">
+          <div>
+            <h4>Evidence Context</h4>
+            <p>What the grouped transaction set tells the investigation before agent conclusions are considered.</p>
+          </div>
+        </div>
+        <dl class="evidence-metrics">${renderAggregateContext(investigation)}</dl>
+      </section>
+
+      <section class="evidence-section" aria-label="Transaction evidence">
+        <div class="evidence-section__heading">
+          <div>
+            <h4>Transaction Evidence</h4>
+            <p>The underlying transactions that form the investigation evidence set.</p>
+          </div>
+          <span class="evidence-section__count">${transactions.length} transactions</span>
+        </div>
+        <div class="evidence-table-wrap">
+          <table class="evidence-table">
+            <thead>
+              <tr>
+                <th>Transaction</th>
+                <th>Timestamp</th>
+                <th>Amount</th>
+                <th>Merchant</th>
+                <th>Gateway</th>
+                <th>Issuer</th>
+                <th>Network</th>
+              </tr>
+            </thead>
+            <tbody>${renderTransactionRows(transactions)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="evidence-section" aria-label="Evidence traceability">
+        <div class="evidence-section__heading">
+          <div>
+            <h4>Evidence Traceability</h4>
+            <p>Expand a finding only when its supporting facts need inspection.</p>
+          </div>
+        </div>
+        ${renderEvidenceTraceability(investigation)}
+      </section>
     </div>`;
 }
